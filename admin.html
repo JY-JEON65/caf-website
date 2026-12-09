@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>CAF 관리자 — MEDIA 자료실</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>" />
+<style>
+  :root{
+    --gold:#C5A059; --dark:#0A0A0A; --green:#0F2922; --line:rgba(255,255,255,.10);
+    --text:#E5E5E5; --muted:#9AA3A0; --danger:#E5484D; --ok:#3FB950;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--dark);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+  a{color:var(--gold)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--green)}
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.02em}
+  header .who{font-size:12px;color:var(--muted);word-break:break-all}
+  main{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+  .card{background:#121412;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--gold);font-weight:700}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+  input[type=text],input[type=email],input[type=password],textarea{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:#0d0f0d;color:var(--text);font-size:14px;font-family:inherit}
+  input[type=file]{width:100%;padding:10px;border:1px dashed var(--line);border-radius:8px;background:#0d0f0d;color:var(--muted);font-size:13px}
+  textarea{resize:vertical;min-height:84px}
+  button{font-family:inherit;font-size:14px;font-weight:700;border-radius:8px;border:1px solid transparent;padding:11px 16px;cursor:pointer}
+  .btn-primary{background:var(--gold);color:#121212;width:100%}
+  .btn-primary:disabled{opacity:.55;cursor:default}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--text);padding:8px 12px;font-size:13px}
+  .btn-danger{background:transparent;border-color:rgba(229,72,77,.5);color:#FF8A8D;padding:7px 11px;font-size:12px;font-weight:600}
+  .msg{font-size:13px;margin-top:10px;min-height:18px}
+  .msg.err{color:#FF8A8D}
+  .msg.ok{color:var(--ok)}
+  .msg.info{color:var(--muted)}
+  .row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row .t{font-size:14px;font-weight:600}
+  .row .m{font-size:12px;color:var(--muted);word-break:break-all}
+  .empty{color:var(--muted);font-size:13px;padding:10px 0}
+  .tag{display:inline-block;font-size:11px;color:var(--gold);border:1px solid rgba(197,160,89,.4);border-radius:999px;padding:1px 8px;margin-left:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <h1>CAF 관리자 · MEDIA 자료실</h1>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="who" id="who"></span>
+    <button class="btn-ghost" id="logoutBtn" hidden>로그아웃</button>
+  </div>
+</header>
+
+<main>
+  <!-- 로그인 -->
+  <section class="card" id="loginCard">
+    <h2>관리자 로그인</h2>
+    <form id="loginForm" autocomplete="on">
+      <label for="email">이메일</label>
+      <input type="email" id="email" autocomplete="username" required />
+      <label for="password">비밀번호</label>
+      <input type="password" id="password" autocomplete="current-password" required />
+      <div style="height:14px"></div>
+      <button type="submit" class="btn-primary" id="loginBtn">로그인</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+    <p class="hint">관리자 계정으로만 로그인됩니다. 문서 목록·다운로드는 누구나 볼 수 있으며, 업로드와 삭제는 로그인한 관리자만 가능합니다.</p>
+  </section>
+
+  <!-- 관리자 화면 -->
+  <section id="adminPanel" hidden>
+    <div class="card">
+      <h2>새 파일 업로드</h2>
+      <form id="uploadForm">
+        <label for="title">제목</label>
+        <input type="text" id="title" required />
+        <label for="body">설명</label>
+        <textarea id="body" rows="3"></textarea>
+        <label for="file">파일</label>
+        <input type="file" id="file" required />
+        <div style="height:14px"></div>
+        <button type="submit" class="btn-primary" id="uploadBtn">업로드</button>
+      </form>
+      <div class="msg" id="uploadMsg"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0">등록된 문서 <span class="tag" id="docCount">0</span></h2>
+        <button class="btn-ghost" id="reloadBtn" type="button">새로고침</button>
+      </div>
+      <label for="search">검색</label>
+      <input type="text" id="search" placeholder="제목·설명에서 검색" />
+      <div id="docList" style="margin-top:8px"></div>
+      <div class="msg" id="listMsg"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ── 설정 ─────────────────────────────────────────────────────────────
+  // 프로젝트 공개 값(anon 키). 비밀 값이 아니며 브라우저에 노출되는 것이 정상입니다.
+  // 실제 쓰기 권한은 서버(RLS)가 로그인한 관리자 계정으로만 허용합니다.
+  var SUPABASE_URL = "https://khytzjktxmqdaftjfmsq.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeXR6amt0eG1xZGFmdGpmbXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQxOTc1NTAsImV4cCI6MjA2OTc3MzU1MH0.GXMY5r3cgivmcGBRULqDB5faBUTYR9jf3MHxt4dtfBc";
+  // 관리자로 허용할 Supabase Auth 사용자 id (여러 명이면 배열에 추가)
+  var ADMIN_UIDS = ["4b59e38d-eae6-4af2-a67f-5b45a966ebc0"];
+  var BUCKET = "downfiles";
+  var TABLE = "page";
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+      storageKey: "caf-admin-auth"
+    }
+  });
+
+  // ── 요소 ─────────────────────────────────────────────────────────────
+  var $ = function (id) { return document.getElementById(id); };
+  var loginCard = $("loginCard"), adminPanel = $("adminPanel");
+  var loginForm = $("loginForm"), loginBtn = $("loginBtn"), loginMsg = $("loginMsg");
+  var emailInput = $("email"), passwordInput = $("password");
+  var logoutBtn = $("logoutBtn"), who = $("who");
+  var uploadForm = $("uploadForm"), uploadBtn = $("uploadBtn"), uploadMsg = $("uploadMsg");
+  var docList = $("docList"), docCount = $("docCount"), listMsg = $("listMsg"), searchInput = $("search");
+  var reloadBtn = $("reloadBtn");
+
+  var docs = [];
+  var currentUser = null;
+  var uploading = false;
+
+  // ── 도우미 ───────────────────────────────────────────────────────────
+  function setMsg(el, text, kind) {
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  function loginErrorText(err) {
+    var code = (err && (err.code || err.error_code || err.name)) || "";
+    var msg = (err && err.message) || "";
+    if (code.indexOf("invalid_credentials") >= 0 || /invalid login credentials/i.test(msg)) {
+      return "이메일 또는 비밀번호가 올바르지 않습니다.";
+    }
+    if (code.indexOf("email_not_confirmed") >= 0) return "이메일 확인이 끝나지 않은 계정입니다.";
+    if (code.indexOf("too_many") >= 0 || /rate limit/i.test(msg)) return "로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.";
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) return "서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.";
+    return msg || "로그인에 실패했습니다.";
+  }
+
+  // 기존 사이트와 같은 파일명 규칙
+  function safeFileName(name) {
+    var i = name.lastIndexOf(".");
+    var base = i > 0 ? name.substring(0, i) : name;
+    var ext = i > 0 ? name.substring(i) : "";
+    return base
+      .replace(/[&<>"'\-\/\\|?*:#]/g, "")
+      .replace(/[^a-zA-Z0-9.\-_]/g, "_")
+      .replace(/\s+/g, "_")
+      .replace(/_{2,}/g, "_")
+      .replace(/^_|_$/g, "") + ext;
+  }
+
+  function storagePathOf(specfile) {
+    if (!specfile) return null;
+    var parts = String(specfile).split("/downfiles/");
+    return parts.length > 1 ? decodeURIComponent(parts[1]) : null;
+  }
+
+  function isAdmin() {
+    return !!(currentUser && ADMIN_UIDS.indexOf(currentUser.id) >= 0);
+  }
+
+  // ── 로그인 상태 ──────────────────────────────────────────────────────
+  function applySession(session) {
+    currentUser = (session && session.user) || null;
+    var signedIn = !!currentUser;
+    var admin = isAdmin();
+
+    loginCard.hidden = signedIn && admin;
+    adminPanel.hidden = !(signedIn && admin);
+    logoutBtn.hidden = !signedIn;
+
+    if (signedIn) {
+      who.textContent = currentUser.email || currentUser.id;
+    } else {
+      who.textContent = "";
+      setMsg(loginMsg, "", "");
+    }
+
+    if (signedIn && !admin) {
+      // 로그인은 됐지만 관리자 계정이 아님: 쓰기 권한 없음(서버에서도 거부됨)
+      loginCard.hidden = false;
+      loginForm.hidden = true;
+      setMsg(loginMsg, "이 계정은 관리자 권한이 없습니다. " + (currentUser.email || currentUser.id) + " — 관리자 계정으로 로그인해 주세요.", "err");
+    } else if (!signedIn) {
+      loginForm.hidden = false;
+    } else {
+      loginForm.hidden = false;
+      setMsg(loginMsg, "", "");
+    }
+
+    if (admin) loadDocs();
+  }
+
+  async function init() {
+    var res = await sb.auth.getSession();
+    applySession(res.data ? res.data.session : null);
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (event === "SIGNED_OUT" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        applySession(session);
+      }
+    });
+  }
+
+  loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    setMsg(loginMsg, "", "");
+    loginBtn.disabled = true;
+    loginBtn.textContent = "로그인 중…";
+    try {
+      var res = await sb.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+      if (res.error) throw res.error;
+      passwordInput.value = "";
+      if (!isAdmin()) {
+        setMsg(loginMsg, "이 계정은 관리자 권한이 없습니다.", "err");
+        await sb.auth.signOut();
+      }
+    } catch (err) {
+      setMsg(loginMsg, loginErrorText(err), "err");
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "로그인";
+    }
+  });
+
+  logoutBtn.addEventListener("click", async function () {
+    await sb.auth.signOut();
+    docs = [];
+    renderDocs();
+    setMsg(loginMsg, "로그아웃되었습니다.", "info");
+  });
+
+  // ── 문서 목록 ────────────────────────────────────────────────────────
+  async function loadDocs() {
+    setMsg(listMsg, "불러오는 중…", "info");
+    var res = await sb.from(TABLE)
+      .select("id,title,body,specfile,original_file_name,uploader,created_at")
+      .order("id", { ascending: false });
+    if (res.error) {
+      setMsg(listMsg, "목록을 불러오지 못했습니다: " + res.error.message, "err");
+      return;
+    }
+    docs = res.data || [];
+    renderDocs();
+    if (isAdmin()) setMsg(listMsg, "", "");
+  }
+
+  function renderDocs() {
+    var q = (searchInput.value || "").trim().toLowerCase();
+    var shown = docs.filter(function (d) {
+      if (!q) return true;
+      return ((d.title || "") + " " + (d.body || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    docCount.textContent = String(docs.length);
+    docList.innerHTML = "";
+
+    if (!shown.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = docs.length ? "검색 결과가 없습니다." : "등록된 문서가 없습니다.";
+      docList.appendChild(empty);
+      return;
+    }
+
+    shown.forEach(function (d) {
+      var row = document.createElement("div");
+      row.className = "row";
+
+      var info = document.createElement("div");
+      var t = document.createElement("div");
+      t.className = "t";
+      t.textContent = d.title || "(제목 없음)";
+      var m = document.createElement("div");
+      m.className = "m";
+      m.textContent = (d.body ? d.body + " · " : "") + (d.original_file_name || "파일명 없음") + " · #" + d.id;
+      info.appendChild(t);
+      info.appendChild(m);
+
+      var actions = document.createElement("div");
+      if (d.specfile) {
+        var view = document.createElement("a");
+        view.href = d.specfile;
+        view.target = "_blank";
+        view.rel = "noopener noreferrer";
+        view.className = "btn-ghost";
+        view.style.textDecoration = "none";
+        view.style.marginRight = "6px";
+        view.style.display = "inline-block";
+        view.textContent = "보기";
+        actions.appendChild(view);
+      }
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-danger";
+      del.textContent = "삭제";
+      del.addEventListener("click", function () { removeDoc(d); });
+      actions.appendChild(del);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      docList.appendChild(row);
+    });
+  }
+
+  searchInput.addEventListener("input", renderDocs);
+  reloadBtn.addEventListener("click", function () { if (isAdmin()) loadDocs(); });
+
+  // ── 업로드 ───────────────────────────────────────────────────────────
+  uploadForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!isAdmin()) { setMsg(uploadMsg, "관리자 로그인이 필요합니다.", "err"); return; }
+    if (uploading) return;
+
+    var title = $("title").value.trim();
+    var body = $("body").value.trim();
+    var file = $("file").files[0];
+    if (!title || !file) { setMsg(uploadMsg, "제목과 파일을 입력해 주세요.", "err"); return; }
+
+    uploading = true;
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "업로드 중…";
+    setMsg(uploadMsg, "", "");
+
+    var path = "public/" + Date.now() + "_" + safeFileName(file.name);
+    try {
+      var up = await sb.storage.from(BUCKET).upload(path, file);
+      if (up.error) throw new Error("파일 업로드 실패: " + up.error.message);
+
+      var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+      var ins = await sb.from(TABLE).insert({
+        title: title,
+        body: body,
+        specfile: pub.data.publicUrl,
+        original_file_name: file.name,
+        uploader: "admin"
+      });
+
+      if (ins.error) {
+        await sb.storage.from(BUCKET).remove([path]);
+        throw new Error("DB 저장 실패: " + ins.error.message);
+      }
+
+      $("title").value = "";
+      $("body").value = "";
+      $("file").value = "";
+      setMsg(uploadMsg, "업로드되었습니다.", "ok");
+      await loadDocs();
+    } catch (err) {
+      setMsg(uploadMsg, err.message || "업로드 중 오류가 발생했습니다.", "err");
+    } finally {
+      uploading = false;
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = "업로드";
+    }
+  });
+
+  // ── 삭제 ─────────────────────────────────────────────────────────────
+  async function removeDoc(d) {
+    if (!isAdmin()) { setMsg(listMsg, "관리자 로그인이 필요합니다.", "err"); return; }
+    if (!window.confirm("'" + (d.title || "(제목 없음)") + "' 문서를 삭제하시겠습니까?\n파일도 함께 삭제됩니다.")) return;
+
+    var path = storagePathOf(d.specfile);
+    var warn = "";
+    if (path) {
+      var rm = await sb.storage.from(BUCKET).remove([path]);
+      if (rm.error) warn = " (파일 삭제 경고: " + rm.error.message + ")";
+    } else {
+      warn = " (스토리지 파일 경로를 찾지 못했습니다)";
+    }
+
+    var del = await sb.from(TABLE).delete().eq("id", d.id);
+    if (del.error) {
+      setMsg(listMsg, "삭제하지 못했습니다: " + del.error.message + warn, "err");
+      return;
+    }
+    setMsg(listMsg, "삭제되었습니다." + warn, warn ? "info" : "ok");
+    await loadDocs();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
